@@ -1,6 +1,6 @@
 'use strict';
-const BASE=new URL('./',self.registration.scope), CACHE='academy-aca-shell-1', SHELL=new URL('index.html',BASE).href;
-const ASSETS=['manifest.json','icon-192.png','icon-512.png'].map(x=>new URL(x,BASE).href);
+const BASE=new URL('./',self.registration.scope), CACHE='academy-aca-shell-2', SHELL=new URL('index.html',BASE).href;
+const ASSETS=['manifest.json','icon-192.png','icon-512.png','v120.js'].map(x=>new URL(x,BASE).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);if(!await c.match(SHELL))await c.add(new Request(SHELL,{cache:'reload'}));await c.addAll(ASSETS);await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==BASE.origin||!u.pathname.startsWith(BASE.pathname))return;

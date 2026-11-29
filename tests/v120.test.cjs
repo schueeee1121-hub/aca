@@ -96,4 +96,10 @@ live.eval("var person=char();person.academy.status='student';person.npc60={day:0
 const codex=live.eval('dexUI104()');
 assert.ok(codex.includes('아벨 크로이츠'));
 assert.ok(!codex.includes('세리아 루미나스'));
+live.eval("person.hidden52={'숨은 검술':{rank:4,found:true}};person.talentSeen120=['숨은 검술'];tab='status';render()");
+assert.ok(!live.elements.app.innerHTML.includes('talentUnread120'));
+live.eval("person.hidden52['숨은 검술 2']={rank:5,found:true};render()");
+assert.ok(live.elements.app.innerHTML.includes('talentUnread120'));
+live.eval("talentOpen120({parentElement:{open:false},querySelector:()=>({remove(){}})})");
+assert.ok(!live.eval("foundTalents120(person).some(n=>!person.talentSeen120.includes(n))"));
 console.log('v1.2.0 calendar, migration, assessment, map and version tests passed');

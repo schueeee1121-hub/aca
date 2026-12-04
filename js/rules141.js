@@ -1,0 +1,13 @@
+'use strict';
+// Colors describe the actual selected activity, not merely its generic block type.
+const ACTIVITY_COLORS141={class:'#c4a16a',free:'#78b7a6',rest:'#8296cf',body:'#d98b78',move:'#8fd0a0',endurance:'#e1ae69',sense:'#69bdd3',mind:'#caa1df',intellect:'#91a9e6',mana:'#73b0ec',control:'#a8c6f0',martial:'#e3a28b',magic:'#b29ae4',work:'#e1c36a',locPhysical:'#d98b78',locArcane:'#73b0ec',locSpecialTrain:'#69bdd3',locHoly:'#f0d9a2',locStealth:'#a3a5ad'};
+function activityColor141(b){let k=b?.type==='class'?'class':b?.activity||b?.type||'free';let a=typeof PLACES116!=='undefined'?PLACES116[k]?.action||k:k;return ACTIVITY_COLORS141[a]||ACTIVITY_COLORS141.free;}
+function activityLabel141(b){if(!b)return '자유시간';if(b.type==='class')return '수업';let k=b.activity||b.type;return PLACES116[k]?.name||PLAN_OPTIONS.find(x=>x[0]===k)?.[1]||b.name||'자유시간';}
+function clockLegend141(c){let h=c.hour%24,lo=h<12?0:12,hi=lo+12;return schedule(c).filter(b=>b.s<hi&&b.e>lo).map(b=>[activityColor141(b),`${Math.max(b.s,lo)}–${Math.min(b.e,hi)}시 ${activityLabel141(b)}`]);}
+// Preserve expansion and scroll through a time-driven redraw. User navigation still explicitly scrolls to its new page.
+let renderLocation141='';
+function replaceApp141(html,scroll){let app=$('app');if(!app)return;let key=screen+':'+active+':'+tab;let same=key===renderLocation141;let expanded=new Map();let scrolls=[];let list=el=>Array.from(el.querySelectorAll?.('details')||[]);let name=d=>(d.querySelector?.('summary')?.textContent||'').replace(/\d+(?:[.,]\d+)*/g,'#').trim();let counters=new Map();let detailKey=d=>{let n=name(d),i=counters.get(n)||0;counters.set(n,i+1);return n+'|'+i;};
+ if(same){for(let d of list(app)){let k=detailKey(d);if(!d.querySelector?.('summary')?.hasAttribute?.('onclick')&&!d.hasAttribute?.('ontoggle'))expanded.set(k,!!d.open);}scrolls=Array.from(app.querySelectorAll?.('.side108,.content108,.dexRows138')||[]).map(e=>[e.scrollTop,e.scrollLeft]);}
+ app.innerHTML=html;renderLocation141=key;counters.clear();if(same){for(let d of list(app)){let k=detailKey(d);if(expanded.has(k))d.open=expanded.get(k);}Array.from(app.querySelectorAll?.('.side108,.content108,.dexRows138')||[]).forEach((e,i)=>{if(scrolls[i]){e.scrollTop=scrolls[i][0];e.scrollLeft=scrolls[i][1];}});}if(typeof window.scrollTo==='function')window.scrollTo(0,scroll||0);
+}
+function workHour141(c){let x=economy50(c),pay=academy(c).status==='student'?.0075:.005;return withActivity140(c,{routine:1},()=>{c.gold=coin52(c.gold+pay);x.received=coin52(x.received+pay);c.fatigue=clamp(c.fatigue+3,0,100);ledger50(c,'일거리 수입 '+money50(pay));return tick(c,1);});}

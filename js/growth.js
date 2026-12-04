@@ -1,0 +1,22 @@
+'use strict';
+// v1.35: pure growth rules. Legacy array indices intentionally remain stable.
+const GROWTH135={base:[.3,.5,.8,1,1.5,2.5,4,7,12,20,35,60],human:[.3,.5,.8,1,1.5,4,10,22,45,90,180,360],demon:[.3,.5,.8,1,1.5,3.5,8,17,34,68,136,272],orc:[.3,.5,.8,1,1.5,3.5,7,15,30,60,120,240],special:[.3,.5,.8,1,1.5,3,6,12,24,48,96,192]};
+const BIRTH135={normal:[2,12,23,28,20,13,1.8,.19,.009,.0009,.00009,.00001],high:[.2,1,4,10,25,43,14,2.5,.29,.009,.0009,.0001],orc:[0,.1,.9,3,6,48,35,6,.99,.009,.0009,.0001],low:[10,30,30,20,8,1.8,.19,.009,.0009,.00009,.000009,.000001],field:[5,15,25,35,15,4,.9,.099,.001,0,0,0]};
+const BOUNDS135=[0,4,7,10,13,16,20,25,30,40,60,90,100];
+const EXTRA135=['물리학','과학·공학','대장술','제작','흑마법'];
+function pickRank135(weights,u){let sum=weights.reduce((a,b)=>a+b,0),x=Math.min(.999999999999,Math.max(0,u))*sum;for(let i=0;i<weights.length;i++){x-=weights[i];if(x<0)return i}return weights.length-1}
+function profile135(race,i,field=false){if(!field){if(race==='오크')return i===0?'orc':[1,2].includes(i)?'high':[3,6,8].includes(i)?'low':'normal';if(race==='엘프'&&[3,8].includes(i)||race==='마족'&&[0,3,8].includes(i)||race==='수인'&&[0,1,2,4].includes(i))return 'high';return 'normal'}if(race==='엘프')return [4,5,6].includes(i)?'high':[14,15].includes(i)?'low':'field';if(race==='드워프'&&[14,15,16,17].includes(i)||race==='마족'&&[4,5,18].includes(i))return 'high';if(race==='오크'&&[4,5,6,8,10,11,12,13,14,15,16,17,18].includes(i))return 'low';return 'field'}
+function initialRoll135(d){d.seed135??={rank:Array.from({length:9},()=>Math.random()),within:Array.from({length:9},()=>Math.random()),field:Array.from({length:19},()=>Math.random())};const s=d.seed135;d.stats=Array.from({length:9},(_,i)=>{if(i===7)return 0;let r=pickRank135(BIRTH135[profile135(d.race,i)],s.rank[i]);return BOUNDS135[r]+Math.floor(s.within[i]*(BOUNDS135[r+1]-BOUNDS135[r]))});d.talents=d.stats.map(birthRank);const f=s.field.map((u,i)=>pickRank135(BIRTH135[profile135(d.race,i,true)],u));d.fields=f.slice(0,14);d.extraFields135=Object.fromEntries(EXTRA135.map((n,i)=>[n,f[i+14]]));return d}
+function curve135(race,i,field=false){if(race==='인간')return GROWTH135.human;if(race==='마족'&&(field?[4,5,18].includes(i):[0,3,8].includes(i)))return GROWTH135.demon;if(race==='오크'&&!field&&[0,1,2].includes(i))return GROWTH135.orc;if(race==='드워프'&&field&&[14,15,16,17].includes(i)||race==='수인'&&!field&&[0,1,2,4].includes(i))return GROWTH135.special;return GROWTH135.base}
+function rank135(c,i,field=false){return field?(i<14?c.fields[i]:c.extraFields135?.[EXTRA135[i-14]]??3):c.talents[i]}
+function rate135(c,i,field=false){return curve135(c.race,i,field)[rank135(c,i,field)]??1}
+function rerollRace135(d){initialRoll135(d);for(let i of ACTIVE)d.bonus[i]=Math.min(d.bonus[i],Math.max(0,19-d.stats[i]));return d}
+function extraFieldsForOld135(c){if(c.extraFields135&&EXTRA135.every(n=>Number.isInteger(c.extraFields135[n])))return false;let x=2166136261;for(const ch of String(c.id||c.name||c.race)){x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0}const out={...c.extraFields135};for(let i=0;i<EXTRA135.length;i++){x=(Math.imul(x,1664525)+1013904223)>>>0;const n=EXTRA135[i];if(!Number.isInteger(out[n]))out[n]=pickRank135(BIRTH135[profile135(c.race,14+i,true)],x/4294967296)}c.extraFields135=out;return true}
+function academyGrowth135(c){const a=c.academy;if(a?.status!=='student'||!Number.isFinite(a.entry))return 1;return c.hour>=a.entry&&c.hour-a.entry<5*365*24?3:1}
+// v1.36: differentiated age-based growth, no forced stat loss.
+function ageGrowth135(c,i=0,field=false){return lifeEfficiency136(c,field?'study':[0,1,2,4].includes(i)?'body':[3,8].includes(i)?'mana':'mind')}
+function growthEnv135(c,i,field){return ageGrowth135(c,i,field)*academyGrowth135(c)}
+function statGrowth135(c,i,base){if(!ACTIVE.includes(i))return 0;let m=1;for(const t of growthTraits137(c)){const x=TRAITS[t];if(x)m*=(x.mul||1)*([5,6].includes(i)?x.mental||1:[3,8].includes(i)?x.magic||1:x.physical||1)}return base*traitFx137(c,'stats',i)*growthResult137(c)*rate135(c,i)*Math.max(.05,1-c.fatigue/100)*m*scopeMult138(c,'growth',i)*growthEnv135(c,i,false)}
+function fieldGrowth135(c,i,base){return base*traitAcademic137(c)*traitFx137(c,'fields',i)*growthResult137(c)*rate135(c,i,true)*Math.max(.05,1-c.fatigue/100)*scopeMult138(c,'mastery',i)*scopeMult138(c,'fieldRate',i)*growthEnv135(c,i,true)}
+function canLearnFightingSpirit135(c){return hasTrait137(c,'투기 적성')||spiritEligibility137(c)}
+function fieldForSkill135(i){return forbidden118.includes(i)&&SKILLS[i]?.[1]==='m'?18:SKILLS[i]?.[1]==='a'?3:4}

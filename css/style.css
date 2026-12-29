@@ -102,3 +102,30 @@ summary{list-style:none!important}summary::-webkit-details-marker{display:none!i
 @media(orientation:landscape){.side108 .hud.main143{display:flex;flex-direction:column;gap:8px}.side108 .hud.main143 .clock143{width:100%;min-width:0}.side108 .hud.main143 .clock143 svg{display:block;width:100%;height:auto;max-height:none!important;max-width:380px;margin:0 auto}.side108 .speedgrid130{grid-template-columns:repeat(2,minmax(0,1fr))!important}.side108 .speedgrid130 button{font-size:13px;min-height:38px}.identity143{font-size:18px}.main143 p{margin:4px 0}.main143 .clocklegend{display:flex!important;flex-wrap:wrap}}
 
 .main143 .identity143{font-size:18px;padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid #374255}.main143 .clock143 svg{user-select:none;-webkit-user-select:none}
+
+.gauge110.divine147 .gaugeTrack110 i{background:#e2c977}.gauge110.divine147 b{color:#e2c977}select option:disabled{color:#7f8793}
+
+/* v1.49 RP shop */
+.rp-grid149{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}.rp-grid149>.panel{min-width:0;margin:0;padding:7px;overflow-wrap:anywhere}.rp-grid149 summary{cursor:pointer}.rp-grid149 button{width:100%;min-width:0;padding:5px;white-space:normal}
+
+/* v1.55: compact groups and readable event choices */
+.planGroup155{margin:8px 0}
+.planGroup155 h3,.planGroup155 h4{margin-top:0}
+.majorProgress155>.panel{margin:8px 0}
+.majorProgress155 progress{width:100%;height:8px;margin:4px 0 8px}
+.mapControls155{justify-content:flex-end}
+.eventveil .eventbox{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
+.eventbox select{max-width:100%}
+.eventbox .actionrow{flex-wrap:wrap;justify-content:center}
+
+/* v1.56: independent stacks eliminate empty shared grid tracks. */
+.statusColumns156{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.statusStack156{display:flex;flex-direction:column;gap:12px;min-width:0}
+.statusStack156>.panel,.statusStack156>details{margin:0;min-width:0}
+.statusStack156 .stats101>.grid{gap:8px}
+@media (orientation:landscape) and (min-width:1050px){
+ .content108[data-tab="status"]{display:block}
+ .statusColumns156{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+}
+.spiritPractice156{display:grid;gap:4px;margin:10px 0}
+.spiritPractice156 small{color:var(--muted)}

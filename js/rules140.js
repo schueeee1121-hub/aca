@@ -64,11 +64,12 @@ function recordExperience140(c,flags,h){
   // A deliberate contrary activity is required for loss; unrelated hours never decay traits.
   if(c.hour<(d.cool[n]||0))continue;
   d[key][n]=(d[key][n]||0)+inc;
+  if(!has&&['근면','집중력','탐구심','신실함'].includes(n)){d.days149??={};let rec=d.days149[n]??={first:Math.floor((c.hour-h)/24),last:-1,count:0};let first=Math.floor(Math.max(0,c.hour-h)/24),end=Math.floor(Math.max(0,c.hour-1)/24);for(let day=Math.max(first,rec.last+1);day<=end;day++){rec.count++;rec.last=day;}if(rec.count<365||c.hour<(rec.first+365)*24)continue;}
   const need=r.need*(has?src==='gp'?EXPERIENCE140.gpLossFactor:EXPERIENCE140.lossFactor:1);
   if(d[key][n]<need||c.hour<(d.next[n]||0))continue;
   d.next[n]=c.hour+EXPERIENCE140.interval;
   if(Math.random()>=EXPERIENCE140.prob)continue;
-  if(has){c.traits=c.traits.filter(x=>x!==n);d.source[n]='lost';d.loss[n]=0;d.xp[n]=0;d.cool[n]=c.hour+EXPERIENCE140.cooldown;log(c,'특성 상실 · '+n);(c.pendingEvents??=[]).push({title:'특성 상실',body:n+' 특성을 극복하거나 상실했습니다.',rarity:traitRank116(n),fail:false});}
+  if(has){c.traits=c.traits.filter(x=>x!==n);d.source[n]='lost';if(d.days149)delete d.days149[n];d.loss[n]=0;d.xp[n]=0;d.cool[n]=c.hour+EXPERIENCE140.cooldown;log(c,'특성 상실 · '+n);(c.pendingEvents??=[]).push({title:'특성 상실',body:n+' 특성을 극복하거나 상실했습니다.',rarity:traitRank116(n),fail:false});}
   else if(traitAvailable140(n)&&!traitConflict137(c,n)){
    c.traits.push(n);d.source[n]='acquired';d.xp[n]=0;d.loss[n]=0;d.cool[n]=c.hour+EXPERIENCE140.cooldown;collectDex104(c);log(c,'특성 발견 · '+n);const ev=c.pendingEvents?.at(-1);if(ev?.title==='특성 발견')ev.rarity=traitRank116(n);
   }

@@ -33,8 +33,8 @@ const fieldBefore140=fieldGrowth135;fieldGrowth135=function(c,i,b){let m=statusG
 const trainBefore140=train;train=function(i,h=2){let c=char();if(!c||!ACTIVE.includes(i))return;let kind=isPhysical140(i)?'physical':isMana140(i)?'mana':'other';if(activityBlock140(c,kind))return;return withActivity140(c,flagsForAction140('s'+i),()=>trainBefore140(i,h));};
 const comboBefore140=comboTrain;comboTrain=function(c,k,secondary=false){if(activityBlock140(c,actionKind140(k)))return;return withActivity140(c,flagsForAction140(k),()=>comboBefore140(c,k,secondary));};
 const restBefore140=rest;rest=function(h=8){let c=char();return withActivity140(c,{rest:1},()=>restBefore140(h));};
-function classKind140(c,k){if(['common','elective'].includes(k))return 'other';let m=k==='second'?academy(c).second:academy(c).major;return ['기사학부','암살학부'].includes(m)?'physical':['마법학부','정령학부','신성학부'].includes(m)?'mana':'other';}
-const classBefore140=classAction;classAction=function(k,...a){let c=char();if(!c)return false;let kind=classKind140(c,k);if(activityBlock140(c,kind))return false;let f={routine:1,focus:1,explore:1};if(kind==='physical')f.physical=1;if(kind==='mana')f.mana=1;if((k==='major'||k==='second'||k==='practice')&&(k==='second'?academy(c).second:academy(c).major)==='신성학부')f.faith=1;let prior=activity140?.c===c?{...activity140.flags}:null,oldHour=c.hour;let ok=withActivity140(c,f,()=>classBefore140(k,...a));if(prior&&c.hour===oldHour&&!ok&&activity140?.c===c)activity140.flags=prior;return ok;};
+function classKind140(c,k){if(['common','elective'].includes(k))return 'other';let m=majorForKey154(academy(c),k);return ['기사학부','암살학부'].includes(m)?'physical':['마법학부','정령학부','신성학부'].includes(m)?'mana':'other';}
+const classBefore140=classAction;classAction=function(k,...a){let c=char();if(!c)return false;let kind=classKind140(c,k);if(activityBlock140(c,kind))return false;let f={routine:1,focus:1,explore:1};if(kind==='physical')f.physical=1;if(kind==='mana')f.mana=1;if((k==='major'||k==='second'||k==='practice'||extraKey154(k))&&majorForKey154(academy(c),k)==='신성학부')f.faith=1;let prior=activity140?.c===c?{...activity140.flags}:null,oldHour=c.hour;let ok=withActivity140(c,f,()=>classBefore140(k,...a));if(prior&&c.hour===oldHour&&!ok&&activity140?.c===c)activity140.flags=prior;return ok;};
 const knowledgeBefore140=studyKnowledge137;studyKnowledge137=function(i){let c=char();if(activityBlock140(c,'other'))return;return withActivity140(c,{routine:1,focus:1,explore:1},()=>knowledgeBefore140(i));};
 const craftBefore140=selfCraft137;selfCraft137=function(k){let c=char();if(activityBlock140(c,'other'))return;return withActivity140(c,{routine:1,focus:1,craft:1},()=>craftBefore140(k));};
 const npcBefore140=npcAction60;npcAction60=function(i,k){let c=char();if(activityBlock140(c,'other'))return;return withActivity140(c,{social:1,...(k==='study'||k==='lesson'?{focus:1,explore:1,routine:1}:{})},()=>npcBefore140(i,k));};
@@ -64,7 +64,7 @@ const scheduledBefore140=scheduledHour;scheduledHour=function(c,k){
  // Away from school, the established v1.39 branch uses the vacation plan.
  let actual=academy(c).status==='student'&&!campus?(k||customPlan(c,'vac')[c.hour%24]||'free'):key;
  let kind=actionKind140(actual);let s=statusInstant140(c);
- if(school){let h=c.hour%24,a=academy(c),assess=assessmentHour114(c),q=assess?assessmentInfo114(c):null,ck=assess?(q?.day===0?'physical':'other'):classKind140(c,h<10?'common':h<12?'major':h<15?(a.second&&Math.floor(c.hour/24)%2===0?'second':'elective'):'practice');if(statusBlocks140(c,ck)){if(q?.day===0)team114(c,assessmentRecord114(c,q.term));p.missed=(p.missed||0)+1;return rest(1);}return withActivity140(c,{},()=>scheduledBefore140(c,k));}
+ if(school){let h=c.hour%24,a=academy(c),assess=assessmentHour114(c),q=assess?assessmentInfo114(c):null,ck=assess?(q?.day===0?'physical':'other'):classKind140(c,h<10?'common':h<12?'major':h<15?(a.second&&Math.floor(c.hour/24)%2===0?plannedMajorKey154(a,Math.floor(c.hour/24)):'elective'):'practice');if(statusBlocks140(c,ck)){if(q?.day===0)team114(c,assessmentRecord114(c,q.term));p.missed=(p.missed||0)+1;return rest(1);}return withActivity140(c,{},()=>scheduledBefore140(c,k));}
  // Do not replace normal rest or free time with a trait penalty; recovery precedes other optional work.
  const restPlanned=!k&&b?.type==='rest'||actual==='rest'||PLACES116[actual]?.action==='rest';
  if(!restPlanned&&kind!=='neutral'){
@@ -81,20 +81,32 @@ function skipPlanned140(){let c=char();if(!maySkip140(c)||!confirm('예정된 �
 function setAuto140(k,v){let c=char();if(!c||!Object.hasOwn(AUTO_DEFAULT140,k))return;pause130();auto140(c)[k]=!!v;if(k==='breakthrough'&&!v)delete plan(c).breakSeen140;save();render();}
 function autoUI140(c){let a=auto140(c);return `<div class="auto141"><h4>자동 대응</h4><label>피로 자동 휴식 기준 <select onchange="setPlan('threshold',Number(this.value))">${[50,60,70,75,80,90].map(v=>`<option value="${v}" ${plan(c).threshold===v?'selected':''}>${v}%</option>`).join('')}</select></label>${[['mana','마나가 부족하면 휴식'],['status','상태이상으로 활동 제한 시 휴식 또는 치료 알림'],['breakthrough','경지 돌파 가능 시 정지']].map(([k,n])=>`<label><input type="checkbox" ${a[k]?'checked':''} onchange="setAuto140('${k}',this.checked)"> ${n}</label>`).join('')}<button onclick="skipPlanned140()" ${maySkip140(c)?'':'disabled'}>예정 활동 1시간 건너뛰기</button></div>`;}
 // Shared 10-slot plan presets. Legacy per-life/type lists stay accessible and never get silently discarded.
-function planSnapshot140(c){let p=plan(c);return {activities:Object.fromEntries(PLAN_KEYS140.map(k=>[k,customPlan(c,k).slice()])),auto:{...auto140(c)},threshold:p.threshold,parallel:secondList138(c).slice()};}
+function planSnapshot140(c){let p=plan(c),activities=Object.fromEntries(PLAN_KEYS140.map(k=>[k,customPlan(c,k).slice()]));if(academy(c).status==='applicant'){activities.vac=activities.pre.slice();}return {activities,auto:{...auto140(c)},threshold:p.threshold,parallel:secondList138(c).slice()};}
 function validActivity140(v){return typeof v==='string'&&(PLAN_OPTIONS.some(x=>x[0]===v)||Object.hasOwn(PLACES116,v));}
 function validPlanData140(x){return object140(x)&&object140(x.activities)&&PLAN_KEYS140.every(k=>Array.isArray(x.activities[k])&&x.activities[k].length===24&&x.activities[k].every((v,i)=>validActivity140(v)||k==='weekday119'&&v==='class'&&((i>=8&&i<12)||(i>=13&&i<17))))&&object140(x.auto)&&Object.keys(AUTO_DEFAULT140).every(k=>typeof x.auto[k]==='boolean')&&Number.isFinite(x.threshold)&&x.threshold>=0&&x.threshold<=100&&Array.isArray(x.parallel)&&x.parallel.every(validSecond137);}
 function applyPlan140(c,x){if(!validPlanData140(x))return false;let p=plan(c);pause130();p.custom41??={};for(const k of PLAN_KEYS140)p.custom41[k]=x.activities[k].slice();p.auto140={...x.auto};p.threshold=x.threshold;p.second137='';p.parallel138=x.parallel.slice(0,parallelSlots138(c));delete p.breakSeen140;return true;}
 function name140(id){return String($(id)?.value||'').trim().slice(0,30);}
 function savePlan140(){let c=char(),name=name140('planName140');if(!c||!name||db.planPresets140.length>=10)return;let data=planSnapshot140(c);if(!validPlanData140(data)){notice='현재 계획에 저장할 수 없는 활동이 있습니다.';render();return;}db.planPresets140.push({name,data});save();render();}
 function loadPlan140(i){let c=char(),x=db.planPresets140[i];if(c&&x&&applyPlan140(c,x.data)){save();render();}}
+function loadPrePlan156(i){let c=char(),x=db.planPresets140[i];if(!c||!x||!validPlanData140(x.data)||!confirm('저장된 입학 전 시간표를 방학 시간표에 적용하시겠습니까?'))return;pause130();plan(c).custom41??={};plan(c).custom41.vac=x.data.activities.pre.slice();save();render();}
 function deletePlan140(i){if(!db.planPresets140[i]||!confirm('이 생활계획 프리셋을 삭제하시겠습니까?'))return;db.planPresets140.splice(i,1);save();render();}
 function legacyPlanList140(c){let a=plan(c).presets130||{};return PLAN_KEYS140.flatMap(k=>(Array.isArray(a[k])?a[k]:[]).map((x,i)=>({k,i,name:x?.name||'이름 없음'})));}
 function presetUI130legacy140(c,k){let list=legacyPlanList140(c).filter(x=>x.k===k);return list.length?`<details class="panel"><summary>이전 저장 계획 (${list.length})</summary>${list.map(x=>`<div class="row"><span>${esc(x.name)}</span><button onclick="loadPreset130('${k}',${x.i})">이전 계획 적용</button><button onclick="deletePreset130('${k}',${x.i})">삭제</button></div>`).join('')}</details>`:'';}
-presetUI130=presetUI130legacy140;
+presetUI130=()=>''; // 보존된 구버전 프리셋은 표시하지 않음
 // Prevent stale markup or console calls from creating new per-type presets.
 savePreset130=function(){savePlan140();};
-const scheduleUIBefore140=scheduleUI;scheduleUI=function(c){let presets=`<div class="panel"><h3>생활계획 프리셋 · ${db.planPresets140.length}/10</h3>${autoUI140(c)}<input id="planName140" maxlength="30" placeholder="프리셋 이름"><button onclick="savePlan140()" ${db.planPresets140.length>=10?'disabled':''}>전체 시간표 및 조건 저장</button>${db.planPresets140.map((x,i)=>`<div class="row"><span>${esc(x.name)}</span><button onclick="loadPlan140(${i})">적용</button><button onclick="deletePlan140(${i})">삭제</button></div>`).join('')}</div>`;let html=scheduleUIBefore140(c);let period=html.match(/<div class="panel"><h3>기간별 생활계획<\/h3>[\s\S]*?<\/p><\/div>/);if(period)html=html.replace(period[0],'');let start=html.indexOf('<details class="panel plan101"');if(start>=0){let end=html.indexOf('</details>',start);/* insert directly after the plan summary, not outside it */let at=html.indexOf('</summary>',start)+10;html=html.slice(0,at)+presets+html.slice(at);}return (period?.[0]||'')+html;};
+const scheduleUIBefore140=scheduleUI;scheduleUI=function(c){
+ let html=scheduleUIBefore140(c),start=html.indexOf('<details class="panel plan101"');
+ if(start<0)return html;
+ let depth=0,end=start;
+ for(let m of html.slice(start).matchAll(/<details\b[^>]*>|<\/details>/g)){depth+=m[0][1]==='/'?-1:1;if(!depth){end=start+m.index+m[0].length;break;}}
+ if(end===start)return html;
+ let planHtml=html.slice(start,end),rest=html.slice(0,start)+html.slice(end);
+ let presets=`<div class="panel planGroup155"><h3>생활계획 프리셋 · ${db.planPresets140.length}/10</h3><input id="planName140" maxlength="30" placeholder="프리셋 이름"><button onclick="savePlan140()" ${db.planPresets140.length>=10?'disabled':''}>전체 시간표 및 조건 저장</button>${db.planPresets140.map((x,i)=>`<div class="row"><span>${esc(x.name)}</span><button onclick="loadPlan140(${i})">적용</button><button onclick="loadPrePlan156(${i})">입학 전 계획 → 방학</button><button onclick="deletePlan140(${i})">삭제</button></div>`).join('')}</div>`;
+ let summaryEnd=planHtml.indexOf('</summary>')+10;
+ planHtml=planHtml.slice(0,summaryEnd)+'<div class="panel planGroup155"><h3>시간표 관리</h3>'+planHtml.slice(summaryEnd,-10)+'</div><div class="panel planGroup155">'+autoUI140(c)+'</div>'+presets+'</details>';
+ return planHtml+rest;
+};
 // Character presets save selectable choices, never reroll or copy the random innate trait/seed.
 function validCreationData140(x){return object140(x)&&Object.hasOwn(RACES,x.race)&&typeof x.origin==='string'&&x.origin.length<=80&&['gpTraits','rpTraits','custom95'].every(k=>Array.isArray(x[k])&&x[k].length<=100&&x[k].every(v=>typeof v==='string'&&v.length<=100));}
 function creationSnapshot140(d){return {race:d.race,origin:d.origin,gpTraits:d.gpTraits.slice(),rpTraits:d.rpTraits.slice(),custom95:(d.custom95||[]).slice()};}
@@ -119,7 +131,7 @@ function statusUI140(c){let a=activeStatus140(c);return a.length?`<div class="pa
 const statusBefore140=status04;status04=c=>statusUI140(c)+statusBefore140(c);
 const hudBefore140=hudUI;hudUI=function(c){let s=activeStatus140(c);return hudBefore140(c)+(s.length?`<div class="panel mini"><button onclick="switchTab('status')">${s.map(k=>STATUS140[k][0]).join(' · ')}</button></div>`:'');};
 birthPreview136=function(d){let life=birthLife136(d),c={age:d.age,hour:0,life,race:d.race,origin:d.origin,traits:[...(d.traits||[]),...(d.gpTraits||[]),...(d.rpTraits||[])]};return `<p class="mini">기준 수명 ${highElf140(d)?1500:baseLife136(d)}년 · 예상 수명 ${ageless137(c)?'노화 없음':effectiveLife137(c)+'년'}</p>`;};
-lifePanel136=function(c){return `<div class="panel"><h3>생애 및 노화</h3><p>${lifeStage136(c)} · ${age(c)}세 / 수명 ${ageless137(c)?'노화 없음':fmt(effectiveLife137(c))+'년'}</p></div>`;};
+lifePanel136=function(c){let w=travel139(c);return `<div class="grid lifeBirth1542"><div class="panel"><h3>생애 및 노화</h3><p>${lifeStage136(c)} · ${age(c)}세 / 수명 ${ageless137(c)?'노화 없음':fmt(effectiveLife137(c))+'년'}</p></div><div class="panel"><h3>출생지</h3><p>${w?.birth?esc(cityName139(w.birth)):'출생지 기록 없음'}</p></div></div>`;};
 // Managed backups. Every snapshot excludes the backup container. Commit to storage before changing the active UI.
 function snapshot140(x=db){const {backups140,...data}=x;return clone140(data);}
 function validNamed140(x,valid){return object140(x)&&typeof x.name==='string'&&x.name.trim().length>0&&x.name.length<=30&&valid(x.data);}

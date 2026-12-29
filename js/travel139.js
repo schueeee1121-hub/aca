@@ -16,9 +16,11 @@ const CITIES139={
 };
 const LEGACY139={empire:['제국 내 기존 위치','제국','수도로 이동할 수 있다.',315,210],forest:['정령의 숲','제국 외부','정령의 숨결과 순수한 물을 채집할 수 있는 숲.',65,445],north:['미개척 지역','기존 지역','이전 생애의 위치.',270,35],belos:['벨로스 왕국','기존 지역','이전 생애의 위치.',30,150],demon:['마족 영토','기존 지역','이전 생애의 위치.',40,80],lunar:['루나르 왕국','기존 지역','이전 생애의 위치.',40,500],karden:['카르덴 왕국','기존 지역','이전 생애의 위치.',675,445]};
 const NODES139={...CITIES139,...LEGACY139};
-const BIRTH139=Object.keys(CITIES139).filter(k=>k!=='academy');
+CITIES139.desert148=NODES139.desert148=['남부 대사막','남부','오크를 만날 수 있는 외부 지역.',340,495];
+const BIRTH139=Object.keys(CITIES139).filter(k=>!['academy','desert148'].includes(k));
 // [endpoints, km, terrain]. Old external locations are exit-only except forest.
 const ROADS139=[['capital','norvel',100,'road'],['capital','lumiere',90,'road'],['capital','lacvel',120,'road'],['capital','edelheim',70,'plain'],['capital','mercadia',125,'road'],['valteria','norvel',105,'road'],['valteria','lumiere',75,'road'],['lumiere','academy',55,'road'],['lumiere','silvania',110,'forest'],['academy','silvania',80,'forest'],['edelheim','silvania',95,'forest'],['edelheim','solanis',70,'plain'],['edelheim','cardion',105,'road'],['lacvel','norvel',80,'lake'],['lacvel','mercadia',95,'lake'],['mercadia','portena',70,'road'],['mercadia','cardion',100,'road'],['portena','cardion',75,'road'],['solanis','cardion',110,'plain'],['silvania','solanis',100,'plain'],['silvania','forest',85,'forest'],['empire','capital',25,'road',true],['north','norvel',120,'road',true],['belos','valteria',100,'road',true],['demon','valteria',130,'road',true],['lunar','silvania',100,'forest',true],['karden','cardion',95,'road',true]];
+ROADS139.push(['solanis','desert148',100,'plain']);
 const MODES139={foot:['도보',4,0],cart:['마차',8,3],boat:['선박',12,5]}; // km/hour, copper/hour
 const TERRAIN139={road:['도로',1],plain:['평야',1],forest:['삼림',.75],lake:['호수 수로',1]};
 const MEAL139=8, BED139=12, RISK139={lake:.12,forest:.1}; // copper; per traversed segment

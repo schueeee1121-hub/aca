@@ -47,7 +47,7 @@ date = function(c) { let p = calendarParts120(c); return `세계력 ${p.year}년
 schoolDay = function(c) { let a = academy(c), d = Math.floor(c.hour / 24); return a.status === 'student' && c.hour >= a.entry && termDay120(c) < 150 && d % 7 < 5; };
 academicPhase = function(c) {
   let a = academy(c);
-  if (a.status !== 'student') return {vac:false,label:a.status === 'graduate' ? '졸업 이후' : '입학 전',count:'자유 생활'};
+  if (a.status !== 'student') return {vac:false,label:a.status === 'graduate' ? '졸업 이후' : a.status === 'expelled' ? '퇴출 이후' : '입학 전',count:'자유 생활'};
   let term = termIndex120(c), day = termDay120(c), vac = day >= 150;
   return {vac,label:vac ? (term % 2 ? '겨울방학' : '여름방학') : (term % 2 + 1) + '학기 진행 중',count:(vac ? '방학 ' : '학기 ') + (day - (vac ? 149 : 0)) + '일차'};
 };
